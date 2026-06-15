@@ -15,7 +15,7 @@ struct CalendarTabView: View {
                 DatePicker("", selection: $selectedDate, displayedComponents: .date)
                     .datePickerStyle(.graphical)
                     .padding(.horizontal)
-                    .tint(Color(hex: "3478F6"))
+                    .tint(.pearlAccent)
 
                 Divider()
 

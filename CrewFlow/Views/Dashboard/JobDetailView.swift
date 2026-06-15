@@ -52,7 +52,7 @@ struct JobDetailView: View {
                 row("Time", "\(job.startTime) - \(job.endTime)")
                 if !job.address.isEmpty { row("Address", job.address) }
                 if job.price > 0 { row("Price", String(format: "$%.2f", job.price)) }
-                if !job.description.isEmpty { row("Description", job.description) }
+                if !job.jobDescription.isEmpty { row("Description", job.jobDescription) }
                 if !job.notes.isEmpty { row("Notes", job.notes) }
             }
 
@@ -81,9 +81,8 @@ struct JobDetailView: View {
                         if let data = try? await item?.loadTransferable(type: Data.self),
                            let img = UIImage(data: data),
                            let jpeg = img.jpegData(compressionQuality: 0.6) {
-                            var updated = job
-                            updated.photos.append(jpeg)
-                            jobVM.update(updated)
+                            job.photos.append(jpeg)
+                            jobVM.update(job, clientName: client?.name ?? "")
                         }
                     }
                 }
@@ -124,7 +123,7 @@ struct JobDetailView: View {
                 ForEach(JobStatus.allCases, id: \.self) { status in
                     Button {
                         Haptics.light()
-                        var updated = job; updated.status = status; jobVM.update(updated)
+                        job.status = status; jobVM.update(job, clientName: client?.name ?? "")
                     } label: {
                         HStack {
                             Text(status.label).foregroundStyle(.primary)
@@ -138,7 +137,7 @@ struct JobDetailView: View {
             Section {
                 Toggle("Paid", isOn: Binding(
                     get: { job.isPaid },
-                    set: { Haptics.success(); var u = job; u.isPaid = $0; jobVM.update(u) }
+                    set: { Haptics.success(); job.isPaid = $0; jobVM.update(job, clientName: client?.name ?? "") }
                 ))
             }
 
@@ -148,7 +147,7 @@ struct JobDetailView: View {
                     let inv = Invoice(clientId: job.clientId, jobId: job.id,
                                      invoiceNumber: invoiceVM.nextInvoiceNumber,
                                      items: [InvoiceItem(description: job.title, unitPrice: job.price)])
-                    invoiceVM.add(inv)
+                    invoiceVM.add(inv, clientName: client?.name ?? "")
                 } label: {
                     Label("Generate Invoice", systemImage: "doc.text.fill")
                 }
@@ -168,9 +167,8 @@ struct JobDetailView: View {
             Button("Cancel", role: .cancel) { newExpenseDesc = ""; newExpenseAmount = "" }
             Button("Add") {
                 if let amt = Double(newExpenseAmount), !newExpenseDesc.isEmpty {
-                    var updated = job
-                    updated.expenses.append(Expense(description: newExpenseDesc, amount: amt))
-                    jobVM.update(updated)
+                    job.expenses.append(Expense(description: newExpenseDesc, amount: amt))
+                    jobVM.update(job, clientName: client?.name ?? "")
                 }
                 newExpenseDesc = ""; newExpenseAmount = ""
             }
@@ -179,7 +177,7 @@ struct JobDetailView: View {
 
     var statusColor: Color {
         switch job.status {
-        case .scheduled: return .blue; case .inProgress: return Color(hex: "3478F6")
+        case .scheduled: return .blue; case .inProgress: return .pearlAccent
         case .completed: return .green; case .cancelled: return .gray
         }
     }

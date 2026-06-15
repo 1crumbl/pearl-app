@@ -1,10 +1,12 @@
 import Foundation
+import SwiftData
 
-struct UserProfile: Codable {
+@Model
+final class UserProfile {
     var username: String
     var displayName: String
     var createdAt: Date
-    var profileImageData: Data?
+    @Attribute(.externalStorage) var profileImageData: Data?
 
     init(username: String, displayName: String, createdAt: Date = Date(), profileImageData: Data? = nil) {
         self.username = username

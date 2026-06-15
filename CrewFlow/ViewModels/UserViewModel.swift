@@ -1,10 +1,11 @@
 import Foundation
 import UIKit
+import SwiftData
 
+@MainActor
 class UserViewModel: ObservableObject {
     @Published var profile: UserProfile?
-
-    private let key = "user_profile"
+    private var modelContext: ModelContext
 
     var isOnboarded: Bool { profile != nil }
     var displayName: String { profile?.displayName ?? "" }
@@ -16,38 +17,48 @@ class UserViewModel: ObservableObject {
         return UIImage(data: data)
     }
 
-    init() {
-        if let data = UserDefaults.standard.data(forKey: key),
-           let p = try? JSONDecoder().decode(UserProfile.self, from: data) {
-            profile = p
-        }
+    init(modelContext: ModelContext) {
+        self.modelContext = modelContext
+        let descriptor = FetchDescriptor<UserProfile>()
+        profile = try? modelContext.fetch(descriptor).first
     }
 
     func save(_ profile: UserProfile) {
-        self.profile = profile
-        if let data = try? JSONEncoder().encode(profile) {
-            UserDefaults.standard.set(data, forKey: key)
+        if self.profile == nil {
+            modelContext.insert(profile)
         }
+        self.profile = profile
+        try? modelContext.save()
     }
 
     func updateDisplayName(_ name: String) {
         profile?.displayName = name
-        if let p = profile { save(p) }
+        try? modelContext.save()
     }
 
     func updateProfileImage(_ image: UIImage) {
         profile?.profileImageData = image.jpegData(compressionQuality: 0.7)
-        if let p = profile { save(p) }
+        try? modelContext.save()
     }
 
     func logout() {
+        if let p = profile {
+            modelContext.delete(p)
+        }
+        try? modelContext.save()
         profile = nil
-        UserDefaults.standard.removeObject(forKey: key)
     }
 
     func deleteAccount() {
         if let u = profile?.username { KeychainService.delete(for: u) }
+        if let p = profile { modelContext.delete(p) }
+        try? modelContext.delete(model: Client.self)
+        try? modelContext.delete(model: Job.self)
+        try? modelContext.delete(model: Invoice.self)
+        try? modelContext.delete(model: Quote.self)
+        try? modelContext.save()
         profile = nil
+        // Clean up remaining UserDefaults keys
         let domain = Bundle.main.bundleIdentifier!
         UserDefaults.standard.removePersistentDomain(forName: domain)
         UserDefaults.standard.synchronize()

@@ -78,7 +78,7 @@ struct JobFormView: View {
         }
         .onAppear {
             if let j = job {
-                title = j.title; desc = j.description; address = j.address; selectedClientId = j.clientId
+                title = j.title; desc = j.jobDescription; address = j.address; selectedClientId = j.clientId
                 scheduledDate = j.scheduledDate; price = j.price > 0 ? String(format: "%.2f", j.price) : ""
                 notes = j.notes
                 if let rec = j.recurrence {
@@ -100,15 +100,16 @@ struct JobFormView: View {
         let p = Double(price) ?? 0
         let rec: Recurrence? = repeatFrequency.map { Recurrence(frequency: $0, endDate: hasEndDate ? repeatEndDate : nil) }
 
-        if var j = job {
-            j.clientId = cid; j.title = title; j.description = desc; j.address = address
+        let clientName = clientVM.getById(cid)?.name ?? ""
+        if let j = job {
+            j.clientId = cid; j.title = title; j.jobDescription = desc; j.address = address
             j.scheduledDate = scheduledDate; j.startTime = st; j.endTime = et; j.price = p
             j.notes = notes; j.recurrence = rec
-            jobVM.update(j)
+            jobVM.update(j, clientName: clientName)
         } else {
             jobVM.add(Job(clientId: cid, title: title, description: desc, address: address,
                          scheduledDate: scheduledDate, startTime: st, endTime: et, price: p,
-                         notes: notes, recurrence: rec))
+                         notes: notes, recurrence: rec), clientName: clientName)
         }
         dismiss()
     }

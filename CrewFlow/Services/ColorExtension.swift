@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 extension Color {
     init(hex: String) {
@@ -16,4 +17,10 @@ extension Color {
         }
         self.init(red: r, green: g, blue: b)
     }
+
+    static let pearlAccent = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.40, green: 0.64, blue: 1.0, alpha: 1.0)   // #66A3FF — softer in dark
+            : UIColor(red: 0.20, green: 0.47, blue: 0.96, alpha: 1.0)  // #3478F6 — original
+    })
 }

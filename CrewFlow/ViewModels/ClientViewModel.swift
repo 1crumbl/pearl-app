@@ -1,30 +1,37 @@
 import Foundation
+import SwiftData
 
+@MainActor
 class ClientViewModel: ObservableObject {
     @Published var clients: [Client] = []
-    private let key = "clients"
+    private var modelContext: ModelContext
 
-    init() { load() }
+    init(modelContext: ModelContext) {
+        self.modelContext = modelContext
+        load()
+    }
 
     func load() {
-        guard let data = UserDefaults.standard.data(forKey: key),
-              let list = try? JSONDecoder().decode([Client].self, from: data) else { return }
-        clients = list
+        let descriptor = FetchDescriptor<Client>(sortBy: [SortDescriptor(\.name)])
+        clients = (try? modelContext.fetch(descriptor)) ?? []
     }
 
-    func save() {
-        if let data = try? JSONEncoder().encode(clients) {
-            UserDefaults.standard.set(data, forKey: key)
-        }
+    func add(_ client: Client) {
+        modelContext.insert(client)
+        try? modelContext.save()
+        load()
     }
-
-    func add(_ client: Client) { clients.append(client); save() }
 
     func update(_ client: Client) {
-        if let i = clients.firstIndex(where: { $0.id == client.id }) { clients[i] = client; save() }
+        try? modelContext.save()
+        load()
     }
 
-    func delete(_ client: Client) { clients.removeAll { $0.id == client.id }; save() }
+    func delete(_ client: Client) {
+        modelContext.delete(client)
+        try? modelContext.save()
+        load()
+    }
 
     func getById(_ id: UUID) -> Client? { clients.first { $0.id == id } }
 }

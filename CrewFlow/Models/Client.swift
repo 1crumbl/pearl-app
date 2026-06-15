@@ -1,6 +1,8 @@
 import Foundation
+import SwiftData
 
-struct Client: Identifiable, Codable {
+@Model
+final class Client {
     var id: UUID
     var name: String
     var phone: String

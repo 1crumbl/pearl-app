@@ -6,6 +6,9 @@ struct SettingsView: View {
     @EnvironmentObject var jobVM: JobViewModel
     @EnvironmentObject var invoiceVM: InvoiceViewModel
     @EnvironmentObject var clientVM: ClientViewModel
+    @EnvironmentObject var subVM: SubscriptionViewModel
+    @Environment(\.openURL) private var openURL
+    @State private var showPaywall = false
     @State private var editingName = false
     @State private var newName = ""
     @State private var showDeleteConfirm = false
@@ -14,7 +17,11 @@ struct SettingsView: View {
     @State private var showExportShare = false
     @State private var exportURL: URL?
 
-    private let accent = Color(hex: "3478F6")
+    private let accent = Color.pearlAccent
+    private let manageSubURL = URL(string: "https://apps.apple.com/account/subscriptions")!
+    // TODO: Replace with your actual URLs before submitting to App Store
+    private let privacyURL = URL(string: "https://yourwebsite.com/privacy")!
+    private let termsURL = URL(string: "https://yourwebsite.com/terms")!
 
     var body: some View {
         NavigationStack {
@@ -40,6 +47,51 @@ struct SettingsView: View {
                     .padding(.vertical, 4)
                 }
 
+                // Subscription
+                Section {
+                    if subVM.isPro {
+                        HStack {
+                            Label("Pearl Pro", systemImage: "checkmark.seal.fill")
+                                .foregroundStyle(accent)
+                                .fontWeight(.semibold)
+                            Spacer()
+                            Text("Active").foregroundStyle(.green).font(.subheadline)
+                        }
+                        Button { openURL(manageSubURL) } label: {
+                            HStack {
+                                Label("Manage Subscription", systemImage: "creditcard")
+                                Spacer()
+                                Image(systemName: "arrow.up.right").font(.caption).foregroundStyle(.tertiary)
+                            }
+                        }
+                    } else {
+                        Button { showPaywall = true } label: {
+                            HStack {
+                                Label("Pearl Pro", systemImage: "star.fill")
+                                    .foregroundStyle(accent)
+                                    .fontWeight(.semibold)
+                                Spacer()
+                                if subVM.trialDaysLeft > 0 {
+                                    Text("\(subVM.trialDaysLeft) days left")
+                                        .font(.subheadline)
+                                        .foregroundStyle(.orange)
+                                } else {
+                                    Text("Subscribe")
+                                        .font(.subheadline)
+                                        .foregroundStyle(accent)
+                                }
+                                Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
+                            }
+                        }
+                    }
+                }
+
+                Section {
+                    Label("All data is saved locally to this device", systemImage: "iphone")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+
                 Section("Account") {
                     Button {
                         newName = userVM.displayName; editingName = true
@@ -59,13 +111,6 @@ struct SettingsView: View {
                         HStack {
                             Text("Member since"); Spacer()
                             Text(date.formatted(.dateTime.month(.abbreviated).day().year())).foregroundStyle(.secondary)
-                        }
-                    }
-                    PhotosPicker(selection: $selectedPhoto, matching: .images) {
-                        HStack {
-                            Text("Profile Photo").foregroundStyle(.primary); Spacer()
-                            Text(userVM.profileImage != nil ? "Change" : "Add").foregroundStyle(.secondary)
-                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
                         }
                     }
                 }
@@ -95,6 +140,23 @@ struct SettingsView: View {
                         exportURL = ExportService.writeToFile(csv, filename: "pearl_clients.csv")
                         showExportShare = true
                     } label: { Label("Export Clients (CSV)", systemImage: "arrow.down.doc") }
+                }
+
+                Section("Legal") {
+                    Button { openURL(privacyURL) } label: {
+                        HStack {
+                            Label("Privacy Policy", systemImage: "hand.raised")
+                            Spacer()
+                            Image(systemName: "arrow.up.right").font(.caption).foregroundStyle(.tertiary)
+                        }
+                    }
+                    Button { openURL(termsURL) } label: {
+                        HStack {
+                            Label("Terms of Use", systemImage: "doc.text")
+                            Spacer()
+                            Image(systemName: "arrow.up.right").font(.caption).foregroundStyle(.tertiary)
+                        }
+                    }
                 }
 
                 Section("App") {
@@ -129,6 +191,10 @@ struct SettingsView: View {
                 if let url = exportURL {
                     ShareSheet(items: [url])
                 }
+            }
+            .sheet(isPresented: $showPaywall) {
+                PaywallView()
+                    .environmentObject(subVM)
             }
         }
     }

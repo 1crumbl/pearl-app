@@ -84,7 +84,7 @@ struct InvoiceDetailView: View {
             Section("Status") {
                 ForEach(InvoiceStatus.allCases, id: \.self) { status in
                     Button {
-                        var u = invoice; u.status = status; invoiceVM.update(u)
+                        invoice.status = status; invoiceVM.update(invoice, clientName: client?.name ?? "")
                     } label: {
                         HStack {
                             Text(status.label).foregroundStyle(.primary); Spacer()
@@ -122,12 +122,11 @@ struct InvoiceDetailView: View {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Save") {
                             if let amt = Double(paymentAmount) {
-                                var u = invoice
-                                u.paidAmount += amt
-                                u.paymentMethod = selectedMethod
-                                u.paidDate = Date()
-                                if u.paidAmount >= u.total { u.status = .paid }
-                                invoiceVM.update(u)
+                                invoice.paidAmount += amt
+                                invoice.paymentMethod = selectedMethod
+                                invoice.paidDate = Date()
+                                if invoice.paidAmount >= invoice.total { invoice.status = .paid }
+                                invoiceVM.update(invoice, clientName: client?.name ?? "")
                             }
                             showPayment = false
                         }.fontWeight(.semibold)

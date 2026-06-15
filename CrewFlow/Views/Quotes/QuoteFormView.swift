@@ -63,7 +63,7 @@ struct QuoteFormView: View {
         }
         .onAppear {
             if let q = quote {
-                title = q.title; desc = q.description; address = q.address
+                title = q.title; desc = q.quoteDescription; address = q.address
                 selectedClientId = q.clientId; validUntil = q.validUntil
                 items = q.items; notes = q.notes
             }
@@ -74,8 +74,8 @@ struct QuoteFormView: View {
         guard let cid = selectedClientId, !title.trimmingCharacters(in: .whitespaces).isEmpty else { return }
         let validItems = items.filter { !$0.description.isEmpty || $0.unitPrice > 0 }
         guard !validItems.isEmpty else { return }
-        if var q = quote {
-            q.clientId = cid; q.title = title; q.description = desc; q.address = address
+        if let q = quote {
+            q.clientId = cid; q.title = title; q.quoteDescription = desc; q.address = address
             q.validUntil = validUntil; q.items = validItems; q.notes = notes
             quoteVM.update(q)
         } else {

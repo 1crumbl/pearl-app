@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 
 enum JobStatus: String, Codable, CaseIterable {
     case scheduled, inProgress, completed, cancelled
@@ -44,11 +45,12 @@ struct Expense: Identifiable, Codable {
     }
 }
 
-struct Job: Identifiable, Codable {
+@Model
+final class Job {
     var id: UUID
     var clientId: UUID
     var title: String
-    var description: String
+    var jobDescription: String
     var address: String
     var scheduledDate: Date
     var startTime: String
@@ -59,12 +61,11 @@ struct Job: Identifiable, Codable {
     var notes: String
     var createdAt: Date
 
-    // New fields
     var recurrence: Recurrence?
     var parentJobId: UUID?
-    var photos: [Data]
+    @Attribute(.externalStorage) var photos: [Data]
     var expenses: [Expense]
-    var voiceNotes: [Data]
+    @Attribute(.externalStorage) var voiceNotes: [Data]
 
     var totalExpenses: Double { expenses.reduce(0) { $0 + $1.amount } }
     var profit: Double { price - totalExpenses }
@@ -74,7 +75,7 @@ struct Job: Identifiable, Codable {
          price: Double = 0, status: JobStatus = .scheduled, isPaid: Bool = false, notes: String = "",
          createdAt: Date = Date(), recurrence: Recurrence? = nil, parentJobId: UUID? = nil,
          photos: [Data] = [], expenses: [Expense] = [], voiceNotes: [Data] = []) {
-        self.id = id; self.clientId = clientId; self.title = title; self.description = description
+        self.id = id; self.clientId = clientId; self.title = title; self.jobDescription = description
         self.address = address; self.scheduledDate = scheduledDate; self.startTime = startTime
         self.endTime = endTime; self.price = price; self.status = status; self.isPaid = isPaid
         self.notes = notes; self.createdAt = createdAt; self.recurrence = recurrence

@@ -7,7 +7,7 @@ struct DashboardView: View {
     @EnvironmentObject var invoiceVM: InvoiceViewModel
     @State private var showAddJob = false
 
-    private let accent = Color(hex: "3478F6")
+    private let accent = Color.pearlAccent
 
     var body: some View {
         NavigationStack {
@@ -124,7 +124,7 @@ struct JobCard: View {
     private var color: Color {
         switch job.status {
         case .scheduled: return .blue
-        case .inProgress: return Color(hex: "3478F6")
+        case .inProgress: return .pearlAccent
         case .completed: return .green
         case .cancelled: return .gray
         }
@@ -146,7 +146,7 @@ struct JobCard: View {
                     if job.price > 0 {
                         Text("$\(Int(job.price))")
                             .font(.system(size: 14, weight: .bold))
-                            .foregroundStyle(Color(hex: "3478F6"))
+                            .foregroundStyle(Color.pearlAccent)
                     }
                 }
                 Text(clientVM.getById(job.clientId)?.name ?? "Unknown")
@@ -161,9 +161,8 @@ struct JobCard: View {
                     Spacer()
                     Button {
                         Haptics.medium()
-                        var updated = job
-                        updated.status = job.status == .completed ? .scheduled : .completed
-                        jobVM.update(updated)
+                        job.status = job.status == .completed ? .scheduled : .completed
+                        jobVM.update(job, clientName: clientVM.getById(job.clientId)?.name ?? "")
                     } label: {
                         Circle()
                             .fill(job.status == .completed ? color : .clear)

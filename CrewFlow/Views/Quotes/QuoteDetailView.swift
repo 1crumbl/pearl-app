@@ -24,7 +24,7 @@ struct QuoteDetailView: View {
             Section {
                 row("Valid Until", quote.validUntil.formatted(.dateTime.month(.abbreviated).day().year()))
                 if !quote.address.isEmpty { row("Address", quote.address) }
-                if !quote.description.isEmpty { row("Description", quote.description) }
+                if !quote.quoteDescription.isEmpty { row("Description", quote.quoteDescription) }
             }
 
             Section("Items") {
@@ -50,7 +50,7 @@ struct QuoteDetailView: View {
             Section("Status") {
                 ForEach(QuoteStatus.allCases, id: \.self) { status in
                     Button {
-                        var u = quote; u.status = status; quoteVM.update(u)
+                        quote.status = status; quoteVM.update(quote)
                     } label: {
                         HStack {
                             Text(status.label).foregroundStyle(.primary)
@@ -64,15 +64,16 @@ struct QuoteDetailView: View {
             if quote.status == .accepted {
                 Section {
                     Button {
-                        var job = quote.toJob()
-                        job.id = UUID()
-                        jobVM.add(job)
-                        var updated = quote; updated.status = .accepted; quoteVM.update(updated)
+                        let clientName = clientVM.getById(quote.clientId)?.name ?? ""
+                        let job = quote.toJob()
+                        jobVM.add(job, clientName: clientName)
+                        quote.status = .accepted; quoteVM.update(quote)
                     } label: { Label("Convert to Job", systemImage: "briefcase.fill") }
 
                     Button {
+                        let clientName = clientVM.getById(quote.clientId)?.name ?? ""
                         let inv = quote.toInvoice(invoiceNumber: invoiceVM.nextInvoiceNumber)
-                        invoiceVM.add(inv)
+                        invoiceVM.add(inv, clientName: clientName)
                     } label: { Label("Generate Invoice", systemImage: "doc.text.fill") }
                 }
             }

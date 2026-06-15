@@ -77,12 +77,13 @@ struct InvoiceFormView: View {
         let validItems = items.filter { !$0.description.isEmpty || $0.unitPrice > 0 }
         guard !validItems.isEmpty else { return }
 
-        if var inv = invoice {
+        let clientName = clientVM.getById(cid)?.name ?? ""
+        if let inv = invoice {
             inv.clientId = cid; inv.items = validItems; inv.issueDate = issueDate; inv.dueDate = dueDate; inv.notes = notes
-            invoiceVM.update(inv)
+            invoiceVM.update(inv, clientName: clientName)
         } else {
             invoiceVM.add(Invoice(clientId: cid, invoiceNumber: invoiceVM.nextInvoiceNumber,
-                                  items: validItems, issueDate: issueDate, dueDate: dueDate, notes: notes))
+                                  items: validItems, issueDate: issueDate, dueDate: dueDate, notes: notes), clientName: clientName)
         }
         dismiss()
     }

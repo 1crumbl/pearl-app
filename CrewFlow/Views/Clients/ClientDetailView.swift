@@ -102,7 +102,7 @@ struct ClientDetailView: View {
 
     func jobColor(_ status: JobStatus) -> Color {
         switch status {
-        case .scheduled: return .blue; case .inProgress: return Color(hex: "3478F6")
+        case .scheduled: return .blue; case .inProgress: return .pearlAccent
         case .completed: return .green; case .cancelled: return .gray
         }
     }

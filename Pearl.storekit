@@ -1,0 +1,149 @@
+{
+  "identifier" : "38D944E1-42F1-4CAB-9AD1-C8F332EE30FE",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+
+  ],
+  "settings" : {
+    "_applicationInternalID" : "",
+    "_developerTeamID" : "",
+    "_failTransactionsEnabled" : false,
+    "_lastSynchronizedDate" : "",
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : [
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Load Products"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Purchase"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Verification"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "App Store Sync"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Subscription Status"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "App Transaction"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Manage Subscriptions Sheet"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Offer Code Redeem Sheet"
+      }
+    ]
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "39DD4CB0-BDA3-4E64-91E4-743CDC1AF45C",
+      "localizations" : [
+
+      ],
+      "name" : "Pearl Pro",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "1.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "A1B2C3D4-E5F6-7890-ABCD-EF1234567890",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Unlimited jobs, invoices, and more",
+              "displayName" : "Pearl Pro Weekly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.pearl.pro.weekly",
+          "recurringSubscriptionPeriod" : "P1W",
+          "referenceName" : "Pearl Pro Weekly",
+          "subscriptionGroupID" : "39DD4CB0-BDA3-4E64-91E4-743CDC1AF45C",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "4.99",
+          "familyShareable" : false,
+          "groupNumber" : 2,
+          "internalID" : "38D944E1-42F1-4CAB-9AD1-C8F332EE30FE",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Unlimited jobs, invoices, and more",
+              "displayName" : "Pearl Pro Monthly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.pearl.pro.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Pearl Pro Monthly",
+          "subscriptionGroupID" : "39DD4CB0-BDA3-4E64-91E4-743CDC1AF45C",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "39.99",
+          "familyShareable" : false,
+          "groupNumber" : 3,
+          "internalID" : "B2C3D4E5-F6A7-8901-BCDE-F12345678901",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Unlimited jobs, invoices, and more",
+              "displayName" : "Pearl Pro Yearly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.pearl.pro.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Pearl Pro Yearly",
+          "subscriptionGroupID" : "39DD4CB0-BDA3-4E64-91E4-743CDC1AF45C",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

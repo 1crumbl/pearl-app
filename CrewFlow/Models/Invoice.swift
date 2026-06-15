@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 
 enum InvoiceStatus: String, Codable, CaseIterable {
     case draft, sent, paid, overdue
@@ -40,7 +41,8 @@ struct InvoiceItem: Identifiable, Codable {
     }
 }
 
-struct Invoice: Identifiable, Codable {
+@Model
+final class Invoice {
     var id: UUID
     var clientId: UUID
     var jobId: UUID?
@@ -53,7 +55,6 @@ struct Invoice: Identifiable, Codable {
     var notes: String
     var createdAt: Date
 
-    // Payment tracking
     var paymentMethod: PaymentMethod?
     var paidAmount: Double
     var paidDate: Date?

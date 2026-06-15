@@ -1,30 +1,44 @@
 import Foundation
+import SwiftData
 
+@MainActor
 class JobViewModel: ObservableObject {
     @Published var jobs: [Job] = []
-    private let key = "jobs"
+    private var modelContext: ModelContext
 
-    init() { load(); generateRecurringJobs() }
-
-    func load() {
-        guard let data = UserDefaults.standard.data(forKey: key),
-              let list = try? JSONDecoder().decode([Job].self, from: data) else { return }
-        jobs = list
+    init(modelContext: ModelContext) {
+        self.modelContext = modelContext
+        load()
+        generateRecurringJobs()
     }
 
-    func save() {
-        if let data = try? JSONEncoder().encode(jobs) {
-            UserDefaults.standard.set(data, forKey: key)
+    func load() {
+        let descriptor = FetchDescriptor<Job>(sortBy: [SortDescriptor(\.scheduledDate)])
+        jobs = (try? modelContext.fetch(descriptor)) ?? []
+    }
+
+    func add(_ job: Job, clientName: String = "") {
+        modelContext.insert(job)
+        try? modelContext.save()
+        load()
+        generateRecurringJobs()
+        NotificationService.scheduleJobReminder(job: job, clientName: clientName)
+    }
+
+    func update(_ job: Job, clientName: String = "") {
+        try? modelContext.save()
+        load()
+        generateRecurringJobs()
+        if !clientName.isEmpty {
+            NotificationService.scheduleJobReminder(job: job, clientName: clientName)
         }
     }
 
-    func add(_ job: Job) { jobs.append(job); save(); generateRecurringJobs() }
-
-    func update(_ job: Job) {
-        if let i = jobs.firstIndex(where: { $0.id == job.id }) { jobs[i] = job; save(); generateRecurringJobs() }
+    func delete(_ job: Job) {
+        modelContext.delete(job)
+        try? modelContext.save()
+        load()
     }
-
-    func delete(_ job: Job) { jobs.removeAll { $0.id == job.id }; save() }
 
     func getById(_ id: UUID) -> Job? { jobs.first { $0.id == id } }
     func getByClient(_ clientId: UUID) -> [Job] { jobs.filter { $0.clientId == clientId } }
@@ -92,21 +106,18 @@ class JobViewModel: ObservableObject {
 
                 let alreadyExists = jobs.contains { $0.parentJobId == parent.id && cal.isDate($0.scheduledDate, inSameDayAs: nextDate) }
                 if !alreadyExists {
-                    var child = parent
-                    child.id = UUID()
-                    child.parentJobId = parent.id
-                    child.scheduledDate = nextDate
-                    child.status = .scheduled
-                    child.isPaid = false
-                    child.recurrence = nil
-                    child.photos = []
-                    child.expenses = []
-                    child.voiceNotes = []
-                    child.createdAt = Date()
-                    jobs.append(child)
+                    let child = Job(clientId: parent.clientId, title: parent.title,
+                                    description: parent.jobDescription, address: parent.address,
+                                    scheduledDate: nextDate, startTime: parent.startTime,
+                                    endTime: parent.endTime, price: parent.price,
+                                    notes: parent.notes, parentJobId: parent.id)
+                    modelContext.insert(child)
                 }
             }
         }
-        save()
+        try? modelContext.save()
+        // Reload to include newly generated jobs
+        let descriptor = FetchDescriptor<Job>(sortBy: [SortDescriptor(\.scheduledDate)])
+        jobs = (try? modelContext.fetch(descriptor)) ?? []
     }
 }

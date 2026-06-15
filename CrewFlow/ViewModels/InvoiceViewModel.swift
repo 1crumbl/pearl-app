@@ -1,30 +1,63 @@
 import Foundation
+import SwiftData
+import UserNotifications
 
+@MainActor
 class InvoiceViewModel: ObservableObject {
     @Published var invoices: [Invoice] = []
-    private let key = "invoices"
+    private var modelContext: ModelContext
 
-    init() { load() }
-
-    func load() {
-        guard let data = UserDefaults.standard.data(forKey: key),
-              let list = try? JSONDecoder().decode([Invoice].self, from: data) else { return }
-        invoices = list
+    init(modelContext: ModelContext) {
+        self.modelContext = modelContext
+        load()
+        markOverdueInvoices()
     }
 
-    func save() {
-        if let data = try? JSONEncoder().encode(invoices) {
-            UserDefaults.standard.set(data, forKey: key)
+    func load() {
+        let descriptor = FetchDescriptor<Invoice>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
+        invoices = (try? modelContext.fetch(descriptor)) ?? []
+    }
+
+    func markOverdueInvoices() {
+        let now = Date()
+        var changed = false
+        for invoice in invoices {
+            if invoice.status == .sent && invoice.dueDate < now {
+                invoice.status = .overdue
+                changed = true
+            }
+        }
+        if changed {
+            try? modelContext.save()
+            load()
         }
     }
 
-    func add(_ invoice: Invoice) { invoices.append(invoice); save() }
-
-    func update(_ invoice: Invoice) {
-        if let i = invoices.firstIndex(where: { $0.id == invoice.id }) { invoices[i] = invoice; save() }
+    func add(_ invoice: Invoice, clientName: String = "") {
+        modelContext.insert(invoice)
+        try? modelContext.save()
+        load()
+        if invoice.status == .sent {
+            NotificationService.scheduleOverdueReminder(invoice: invoice, clientName: clientName)
+        }
     }
 
-    func delete(_ invoice: Invoice) { invoices.removeAll { $0.id == invoice.id }; save() }
+    func update(_ invoice: Invoice, clientName: String = "") {
+        try? modelContext.save()
+        load()
+        if invoice.status == .sent {
+            NotificationService.scheduleOverdueReminder(invoice: invoice, clientName: clientName)
+        } else {
+            UNUserNotificationCenter.current().removePendingNotificationRequests(
+                withIdentifiers: ["invoice-\(invoice.id.uuidString)"])
+        }
+    }
+
+    func delete(_ invoice: Invoice) {
+        modelContext.delete(invoice)
+        try? modelContext.save()
+        load()
+    }
 
     func getByClient(_ clientId: UUID) -> [Invoice] { invoices.filter { $0.clientId == clientId } }
 

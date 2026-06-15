@@ -14,6 +14,6 @@ struct MainTabView: View {
             SettingsView()
                 .tabItem { Label("Profile", systemImage: "person.circle") }
         }
-        .tint(Color(hex: "3478F6"))
+        .tint(.pearlAccent)
     }
 }

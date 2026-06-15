@@ -1,30 +1,37 @@
 import Foundation
+import SwiftData
 
+@MainActor
 class QuoteViewModel: ObservableObject {
     @Published var quotes: [Quote] = []
-    private let key = "quotes"
+    private var modelContext: ModelContext
 
-    init() { load() }
+    init(modelContext: ModelContext) {
+        self.modelContext = modelContext
+        load()
+    }
 
     func load() {
-        guard let data = UserDefaults.standard.data(forKey: key),
-              let list = try? JSONDecoder().decode([Quote].self, from: data) else { return }
-        quotes = list
+        let descriptor = FetchDescriptor<Quote>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
+        quotes = (try? modelContext.fetch(descriptor)) ?? []
     }
 
-    func save() {
-        if let data = try? JSONEncoder().encode(quotes) {
-            UserDefaults.standard.set(data, forKey: key)
-        }
+    func add(_ quote: Quote) {
+        modelContext.insert(quote)
+        try? modelContext.save()
+        load()
     }
-
-    func add(_ quote: Quote) { quotes.append(quote); save() }
 
     func update(_ quote: Quote) {
-        if let i = quotes.firstIndex(where: { $0.id == quote.id }) { quotes[i] = quote; save() }
+        try? modelContext.save()
+        load()
     }
 
-    func delete(_ quote: Quote) { quotes.removeAll { $0.id == quote.id }; save() }
+    func delete(_ quote: Quote) {
+        modelContext.delete(quote)
+        try? modelContext.save()
+        load()
+    }
 
     func getByClient(_ clientId: UUID) -> [Quote] { quotes.filter { $0.clientId == clientId } }
 

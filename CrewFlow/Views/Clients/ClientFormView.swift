@@ -32,7 +32,7 @@ struct ClientFormView: View {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Save") {
                     guard !name.trimmingCharacters(in: .whitespaces).isEmpty else { return }
-                    if var c = client {
+                    if let c = client {
                         c.name = name; c.phone = phone; c.email = email; c.address = address; c.notes = notes
                         clientVM.update(c)
                     } else {

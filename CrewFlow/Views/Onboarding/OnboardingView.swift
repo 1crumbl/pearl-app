@@ -14,7 +14,7 @@ struct OnboardingView: View {
     @State private var signInPassword = ""
     @State private var signInError: String?
 
-    private let accent = Color(hex: "3478F6")
+    private let accent = Color.pearlAccent
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
